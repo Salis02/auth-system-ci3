@@ -6,7 +6,13 @@
                     <!-- Page Heading -->
                     <h1 class="h3 mb-4 text-gray-800"><?= $title ?></h1>
 
-                    <div class="card" style="width: 18rem;">
+                    <div class="row">
+                        <div class="col-lg-6">
+                            <?= $this->session->flashdata('message'); ?>
+                        </div>
+                    </div>
+
+                    <div class="card mt-2" >
                         <img class="card-img-top" src="<?= base_url('assets/img/profile/') . $user['image'] ?>" alt="Card image cap">
                         <div class="card-body">
                             <h5 class="card-title"><?= $user['name'] ?></h5>

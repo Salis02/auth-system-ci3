@@ -27,7 +27,7 @@
     <?php foreach ($menu as $m): ?>
 
         <!-- Divider -->
-        <hr class="sidebar-divider">
+        <hr class="sidebar-divider mt-2">
 
         <!-- Heading -->
         <div class="sidebar-heading">
@@ -54,7 +54,7 @@
                         <li class="nav-item">
             <?php endif;?>
 
-                <a class="nav-link" href="<?= base_url($sm['url']) ?>">
+                <a class="nav-link pb-0" href="<?= base_url($sm['url']) ?>">
                     <i class="<?= $sm['icon'] ?>"></i>
                     <span><?= $sm['title'] ?></span></a>
             </li>
@@ -63,7 +63,7 @@
     <?php endforeach; ?>
 
     <!-- Divider -->
-    <hr class="sidebar-divider d-none d-md-block">
+    <hr class="sidebar-divider d-none d-md-block mt-2">
 
     <!-- Sidebar Toggler (Sidebar) -->
     <div class="text-center d-none d-md-inline">

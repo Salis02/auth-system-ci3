@@ -6,37 +6,45 @@
 
     <div class="row">
 
-        <a href="" class="mb-3 btn btn-primary" data-toggle="modal" data-target="#newMenuModal">
-            <i class="fas fa-plus-square"></i>
-            Tambah Menu
-        </a>
+        <?= form_error('menu', '<div class="alert alert-danger alert-dismissible fade show" role="alert">
+        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+            <span aria-hidden="true">&times;</span>
+        </button>', '</div>') ?>
 
-        <table class="table table-hover">
-            <thead>
-                <tr>
-                    <th scope="col">#</th>
-                    <th scope="col">Menu</th>
-                    <th scope="col">Handle</th>
-                </tr>
-            </thead>
-            <tbody>
-                <?php $i = 1; ?>
-                <?php foreach ($menu as $m) : ?>
+        <?= $this->session->flashdata('message') ?>
+
+<div class="col-lg">
+            <a href="" class="mb-3 btn btn-primary" data-toggle="modal" data-target="#newMenuModal">
+                <i class="fas fa-plus-square"></i>
+                Add New Menu
+            </a>
+            <table class="table table-hover">
+                <thead>
                     <tr>
-                        <th scope="row"><?= $i++ ?></th>
-                        <td><?= $m['menu'] ?></td>
-                        <td class="m-2">
-                            <a href="" class="btn btn-warning">
-                                <i class="fas fa-edit"></i>
-                            </a>
-                            <a href="" class="btn btn-danger">
-                                <i class="fas fa-trash"></i>
-                            </a>
-                        </td>
+                        <th scope="col">#</th>
+                        <th scope="col">Menu</th>
+                        <th scope="col">Handle</th>
                     </tr>
-                <?php endforeach; ?>
-            </tbody>
-        </table>
+                </thead>
+                <tbody>
+                    <?php $i = 1; ?>
+                    <?php foreach ($menu as $m) : ?>
+                        <tr>
+                            <th scope="row"><?= $i++ ?></th>
+                            <td><?= $m['menu'] ?></td>
+                            <td class="m-2">
+                                <a href="" class="btn btn-warning">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="" class="btn btn-danger">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </td>
+                        </tr>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </div>
@@ -55,7 +63,7 @@
                     <span aria-hidden="true">&times;</span>
                 </button>
             </div>
-            <form action="<?= base_url('menu/addmenu') ?>" method="post">
+            <form action="<?= base_url('menu') ?>" method="post">
                 <div class="modal-body">
                     <div class="form-group">
                         <input type="text" class="form-control" id="menu" name="menu" aria-describedby="menuHelp" placeholder="Input new menu">

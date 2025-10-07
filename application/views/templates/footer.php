@@ -2,7 +2,7 @@
             <footer class="sticky-footer bg-white">
                 <div class="container my-auto">
                     <div class="copyright text-center my-auto">
-                        <span>Copyright &copy; User Management <b>CodeIgniter 3</b> <?= date('Y') ?></span>
+                        <span>Copyright &copy; System Management <b>CodeIgniter 3</b> <?= date('Y') ?></span>
                     </div>
                 </div>
             </footer>
@@ -49,6 +49,32 @@
 
     <!-- Custom scripts for all pages-->
     <script src="<?= base_url('assets/'); ?>js/sb-admin-2.min.js"></script>
+
+    <script>
+        //SCRIPT UNTUK MENAMPILKAN NAMA FILE FOTO KETIKA EDIT PROFILE
+        $('.custom-file-input').on('change', function(){
+            let fileName = $(this).val().split('\\').pop();
+            $(this).next('.custom-file-label').addClass("selected").html(fileName);
+        })
+
+        //SCRIPT UNTUK MENGUBAH HAK AKSES MENU BERDASARKAN ROLE
+        $('.form-check-input').on('click', function(){
+            const menuId = $(this).data('menu');
+            const roleId = $(this).data('role');
+
+            $.ajax({
+                url:"<?= base_url('admin/changeaccess'); ?>",
+                type:"post",
+                data: {
+                    menuId: menuId,
+                    roleId: roleId 
+                },
+                success: function(){
+                    document.location.href="<?= base_url('admin/roleaccess/'); ?>" + roleId;
+                }
+            })
+        })
+    </script>
 
 </body>
 

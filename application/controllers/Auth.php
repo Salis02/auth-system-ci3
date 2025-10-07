@@ -11,6 +11,10 @@ class Auth extends CI_Controller
     }
     public function index()
     {
+        if($this->session->userdata('email')){
+            redirect('user');
+        }
+
         $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email', [
             'email' => 'Email tidak ditemukan!',
         ]);
@@ -88,6 +92,10 @@ class Auth extends CI_Controller
 
     public function registration()
     {
+
+         if($this->session->userdata('email')){
+            redirect('user');
+        }
         $this->form_validation->set_rules('name', 'Name', 'required|trim');
         $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email|is_unique[users.email]', [
             'is_unique' => 'This email has already registered'
@@ -143,5 +151,19 @@ class Auth extends CI_Controller
     </div>'
         );
         redirect('auth');
+    }
+
+    public function blocked()
+    {
+        $data['title'] = 'My Profile';
+        $data['user'] = $this->db->get_where('users', [
+            'email' => $this->session->userdata('email')
+        ])->row_array();
+
+        $this->load->view('templates/header', $data);
+        $this->load->view('templates/sidebar', $data);
+        $this->load->view('templates/topbar', $data);
+        $this->load->view('auth/blocked');
+        $this->load->view('templates/footer');
     }
 }
