@@ -11,9 +11,9 @@
             <span aria-hidden="true">&times;</span>
         </button>', '</div>') ?>
 
-        <?= $this->session->flashdata('message') ?>
 
-<div class="col-lg">
+        <div class="col-lg">
+            <?= $this->session->flashdata('message') ?>
             <a href="" class="mb-3 btn btn-primary" data-toggle="modal" data-target="#newMenuModal">
                 <i class="fas fa-plus-square"></i>
                 Add New Menu
@@ -33,10 +33,13 @@
                             <th scope="row"><?= $i++ ?></th>
                             <td><?= $m['menu'] ?></td>
                             <td class="m-2">
-                                <a href="" class="btn btn-warning">
+                                <a href="<?= base_url('menu/editmenu/') . $m['id']; ?>" class="btn btn-warning">
                                     <i class="fas fa-edit"></i>
                                 </a>
-                                <a href="" class="btn btn-danger">
+
+                                <a href="<?= base_url('menu/deletemenu/') . $m['id']; ?>"
+                                    class="btn btn-danger"
+                                    onclick="return confirm('Are you sure you want to delete this menu?');">
                                     <i class="fas fa-trash"></i>
                                 </a>
                             </td>
@@ -53,7 +56,7 @@
 </div>
 <!-- End of Main Content -->
 
-<!-- Modal -->
+<!-- Modal Tambah -->
 <div class="modal fade" id="newMenuModal" tabindex="-1" role="dialog" aria-labelledby="newMenuModalLabel" aria-hidden="true">
     <div class="modal-dialog" role="document">
         <div class="modal-content">

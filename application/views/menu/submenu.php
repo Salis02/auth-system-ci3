@@ -15,9 +15,9 @@
             </div>
         <?php endif; ?>
 
-        <?= $this->session->flashdata('message') ?>
-
+        
         <div class="col-lg">
+            <?= $this->session->flashdata('message') ?>
             <a href="" class="mb-3 btn btn-primary" data-toggle="modal" data-target="#newSubMenuModal">
                 <i class="fas fa-plus-square"></i>
                 Add New Sub Menu

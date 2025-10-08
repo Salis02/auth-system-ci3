@@ -11,7 +11,7 @@ class Auth extends CI_Controller
     }
     public function index()
     {
-        if($this->session->userdata('email')){
+        if ($this->session->userdata('email')) {
             redirect('user');
         }
 
@@ -93,7 +93,7 @@ class Auth extends CI_Controller
     public function registration()
     {
 
-         if($this->session->userdata('email')){
+        if ($this->session->userdata('email')) {
             redirect('user');
         }
         $this->form_validation->set_rules('name', 'Name', 'required|trim');
@@ -112,9 +112,10 @@ class Auth extends CI_Controller
             $this->load->view('auth/registration');
             $this->load->view('templates/auth_footer');
         } else {
+            $email = htmlspecialchars($this->input->post('email', true));
             $data = [
                 'name' => htmlspecialchars($this->input->post('name', true)),
-                'email' => htmlspecialchars($this->input->post('email', true)),
+                'email' => $email,
                 'image' => 'default.jpg',
                 'password' => password_hash($this->input->post('password1'), PASSWORD_DEFAULT),
                 'role_id' => '2',
@@ -123,15 +124,122 @@ class Auth extends CI_Controller
             ];
 
             $this->db->insert('users', $data);
+
+            // //GENERATE TOKEN
+            // $token = base64_encode(random_bytes(32));
+            // $user_token = [
+            //     'email' => $email,
+            //     'token' => $token,
+            //     'date_created' => time()
+            // ];
+
+            // //SIMPAN TOKEN
+            // $this->db->insert('user_token', $user_token);
+
+            // //KIRIM EMAIL NOTIFIKASI
+            // $this->_sendEmail($token, 'verify');
+
             $this->session->set_flashdata(
                 'message',
                 '<div class="alert alert-success alert-dismissible fade show" role="alert">
-        <strong>Great!</strong> The registration was success!
-        <button type="button" class="close" data-dismiss="alert" aria-label="Close">
-            <span aria-hidden="true">&times;</span>
-        </button>
-    </div>'
+                    <strong>Great!</strong> Your account has been created. Please activate your account via email.
+                    <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                        <span aria-hidden="true">&times;</span>
+                    </button>
+                </div>'
             );
+            redirect('auth');
+        }
+    }
+
+    private function _sendEmail($token, $type)
+    {
+        $this->load->library('email');
+
+        // $config = [
+        //     'protocol'  => 'smtp',
+        //     'smtp_host' => 'ssl://smtp.gmail.com',
+        //     'smtp_user' => 'zamanqomar09@gmail.com',  // ganti dengan email kamu
+        //     'smtp_pass' => 'xyphgpfowtthfkqr',    // app password Gmail
+        //     'smtp_port' => 587,
+        //     'mailtype'  => 'html',
+        //     'charset'   => 'utf-8',
+        //     'newline'   => "\r\n",
+        //     'crlf'      => "\r\n"
+        // ];
+
+        $config = [
+            'protocol'  => 'smtp',
+            'smtp_host' => 'sandbox.smtp.mailtrap.io',
+            'smtp_user' => 'USER_MAILTRAP',
+            'smtp_pass' => 'PASS_MAILTRAP',
+            'smtp_port' => 2525,
+            'mailtype'  => 'html',
+            'charset'   => 'utf-8',
+            'newline'   => "\r\n"
+        ];
+
+
+        $this->email->initialize($config);
+        $this->email->from('zamanqomar09@gmail.com', 'SANS App');
+        $this->email->to($this->input->post('email'));
+
+        if ($type == 'verify') {
+            $this->email->subject('Account Verification');
+            $this->email->message('Click this link to activate your account: <a href="' . base_url() . 'auth/verify?email=' . $this->input->post('email') . '&token=' . urlencode($token) . '">Activate</a>');
+        } elseif ($type == 'forgot') {
+            $this->email->subject('Reset Your Password');
+            $this->email->message('Click this link to reset your password: <a href="' . base_url() . 'auth/resetpassword?email=' . $this->input->post('email') . '&token=' . urlencode($token) . '">Reset Password</a>');
+        }
+
+        if ($this->email->send()) {
+            return true;
+        } else {
+            echo $this->email->print_debugger();
+            die;
+        }
+    }
+
+    public function verify()
+    {
+        $email = $this->input->get('email');
+        $token = $this->input->get('token');
+
+        $user = $this->db->get_where('users', ['email' => $email])->row_array();
+
+        if ($user) {
+            $user_token = $this->db->get_where('user_token', ['token' => $token])->row_array();
+
+            if ($user_token) {
+                if (time() - $user_token['date_created'] < (60 * 60 * 24)) { // 24 jam
+                    $this->db->set('is_active', 1);
+                    $this->db->where('email', $email);
+                    $this->db->update('users');
+
+                    $this->db->delete('user_token', ['email' => $email]);
+
+                    $this->session->set_flashdata('message', '<div class="alert alert-success" role="alert">
+                ' . $email . ' has been activated! Please login.
+                </div>');
+                    redirect('auth');
+                } else {
+                    $this->db->delete('users', ['email' => $email]);
+                    $this->db->delete('user_token', ['email' => $email]);
+                    $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">
+                Token expired!
+                </div>');
+                    redirect('auth');
+                }
+            } else {
+                $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">
+            Invalid token!
+            </div>');
+                redirect('auth');
+            }
+        } else {
+            $this->session->set_flashdata('message', '<div class="alert alert-danger" role="alert">
+        Account activation failed! Wrong email.
+        </div>');
             redirect('auth');
         }
     }

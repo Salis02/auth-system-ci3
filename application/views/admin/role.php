@@ -11,13 +11,9 @@
             <span aria-hidden="true">&times;</span>
         </button>', '</div>') ?>
 
-        <?= $this->session->flashdata('message') ?>
 
         <div class="col-lg">
-            <a href="" class="mb-3 btn btn-primary" data-toggle="modal" data-target="#newRoleModal">
-                <i class="fas fa-plus-square"></i>
-                Add New Role
-            </a>
+            <?= $this->session->flashdata('message') ?>
             <table class="table table-hover">
                 <thead>
                     <tr>
@@ -35,12 +31,6 @@
                             <td class="m-2">
                                 <a href="<?= base_url('admin/roleaccess/') . $r['id']; ?>" class="btn btn-success">
                                     <i class="fas fa-universal-access"></i>
-                                </a>
-                                <a href="" class="btn btn-warning">
-                                    <i class="fas fa-edit"></i>
-                                </a>
-                                <a href="" class="btn btn-danger">
-                                    <i class="fas fa-trash"></i>
                                 </a>
                             </td>
                         </tr>

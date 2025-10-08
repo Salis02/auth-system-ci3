@@ -11,8 +11,7 @@
                             <?= $this->session->flashdata('message'); ?>
                         </div>
                     </div>
-
-                    <div class="card mt-2" >
+                    <div class="card mt-2 col-lg-2" >
                         <img class="card-img-top" src="<?= base_url('assets/img/profile/') . $user['image'] ?>" alt="Card image cap">
                         <div class="card-body">
                             <h5 class="card-title"><?= $user['name'] ?></h5>
@@ -20,6 +19,7 @@
                             <span href="#" class="badge badge-success">Member since <?= date('d F Y', $user['date_created']) ?></span>
                         </div>
                     </div>
+
                 </div>
                 <!-- /.container-fluid -->
 

@@ -6,9 +6,9 @@
 
     <div class="row">
 
-        <?= $this->session->flashdata('message') ?>
-
+        
         <div class="col-lg">
+            <?= $this->session->flashdata('message') ?>
             <table class="table table-hover">
                 <thead>
                     <tr>
