@@ -119,25 +119,27 @@ class Auth extends CI_Controller
                 'image' => 'default.jpg',
                 'password' => password_hash($this->input->post('password1'), PASSWORD_DEFAULT),
                 'role_id' => '2',
-                'is_active' => 1,
+                'is_active' => 0,
                 'date_created' => time()
             ];
 
+
+
+            //GENERATE TOKEN
+            $token = base64_encode(random_bytes(32));
+            $user_token = [
+                'email' => $email,
+                'token' => $token,
+                'date_created' => time()
+            ];
+
+            //KIRIM EMAIL NOTIFIKASI
+            $this->_sendEmail($token, 'verify');
+
+            //SIMPAN TOKEN
+            $this->db->insert('user_token', $user_token);
+
             $this->db->insert('users', $data);
-
-            // //GENERATE TOKEN
-            // $token = base64_encode(random_bytes(32));
-            // $user_token = [
-            //     'email' => $email,
-            //     'token' => $token,
-            //     'date_created' => time()
-            // ];
-
-            // //SIMPAN TOKEN
-            // $this->db->insert('user_token', $user_token);
-
-            // //KIRIM EMAIL NOTIFIKASI
-            // $this->_sendEmail($token, 'verify');
 
             $this->session->set_flashdata(
                 'message',
@@ -156,24 +158,13 @@ class Auth extends CI_Controller
     {
         $this->load->library('email');
 
-        // $config = [
-        //     'protocol'  => 'smtp',
-        //     'smtp_host' => 'ssl://smtp.gmail.com',
-        //     'smtp_user' => 'zamanqomar09@gmail.com',  // ganti dengan email kamu
-        //     'smtp_pass' => 'xyphgpfowtthfkqr',    // app password Gmail
-        //     'smtp_port' => 587,
-        //     'mailtype'  => 'html',
-        //     'charset'   => 'utf-8',
-        //     'newline'   => "\r\n",
-        //     'crlf'      => "\r\n"
-        // ];
-
         $config = [
             'protocol'  => 'smtp',
-            'smtp_host' => 'sandbox.smtp.mailtrap.io',
-            'smtp_user' => 'USER_MAILTRAP',
-            'smtp_pass' => 'PASS_MAILTRAP',
-            'smtp_port' => 2525,
+            'smtp_host' => 'smtp.gmail.com',
+            'smtp_port' => 587,
+            'smtp_crypto' => 'tls',
+            'smtp_user' => 'zamanqomar09@gmail.com',
+            'smtp_pass' => 'yerrjmskeyhjhzyv',
             'mailtype'  => 'html',
             'charset'   => 'utf-8',
             'newline'   => "\r\n"
@@ -195,7 +186,7 @@ class Auth extends CI_Controller
         if ($this->email->send()) {
             return true;
         } else {
-            echo $this->email->print_debugger();
+            echo $this->email->print_debugger(['header']);
             die;
         }
     }
@@ -244,6 +235,122 @@ class Auth extends CI_Controller
         }
     }
 
+    public function forgotpassword()
+    {
+        $this->form_validation->set_rules('email', 'Email', 'required|trim|valid_email');
+
+        if ($this->form_validation->run() == false) {
+            $data['title'] = 'Forgot Passsword';
+
+            $this->load->view('templates/auth_header', $data);
+            $this->load->view('auth/forgot-password');
+            $this->load->view('templates/auth_footer');
+        } else {
+            $email = $this->input->post('email');
+            $user = $this->db->get_where('users', [
+                'email' => $email,
+                'is_active' => '1'
+            ])->row_array();
+
+            if ($user) {
+                //GENERATE TOKEN BARU
+                $token = base64_encode(random_bytes(32));
+                $user_token = [
+                    'email' => $email,
+                    'token' => $token,
+                    'date_created' => time(),
+                ];
+
+                $this->db->insert('user_token', $user_token);
+
+                $this->_sendEmail($token, 'forgot');
+
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-success" role="alert">Please check your email to reset your password!</div>'
+                );
+                redirect('auth/forgotpassword');
+            } else {
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger" role="alert">Email is not registered or activated!</div>'
+                );
+                redirect('auth/forgotpassword');
+            }
+        }
+    }
+
+    public function resetpassword()
+    {
+        $email = $this->input->get('email');
+        $token = $this->input->get('token');
+
+        $user_token = $this->db->get_where('user_token', [
+            'email' => $email,
+            'token' => $token
+        ])->row_array();
+
+        if ($user_token) {
+            if (time() - $user_token['date_created'] < (60 * 60)) {
+
+                $this->session->set_userdata('reset_email', $email);
+
+                redirect('auth/changePassword');
+            } else {
+                $this->db->delete('user_token', ['email' => $email]);
+                $this->session->set_flashdata(
+                    'message',
+                    '<div class="alert alert-danger" role="alert">
+                    Reset password link expired! Please request again.
+                </div>'
+                );
+                redirect('auth/forgotpassword');
+            }
+        } else {
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-danger" role="alert">
+                Reset password failed! Invalid token.
+            </div>'
+            );
+            redirect('auth');
+        }
+    }
+
+    public function changePassword()
+    {
+        if (!$this->session->userdata('reset_email')) {
+            redirect('auth');
+        }
+
+        $this->form_validation->set_rules('password1', 'Password', 'required|trim|min_length[3]|matches[password2]');
+        $this->form_validation->set_rules('password2', 'Password', 'required|trim|matches[password1]');
+
+        if ($this->form_validation->run() == false) {
+            $data['title'] = 'Change Password';
+            $this->load->view('templates/auth_header', $data);
+            $this->load->view('auth/change-password',);
+            $this->load->view('templates/auth_footer');
+        } else {
+            $password = password_hash($this->input->post('password1'), PASSWORD_DEFAULT);
+            $email = $this->session->userdata('reset_email');
+
+            $this->db->set('password', $password);
+            $this->db->where('email', $email);
+            $this->db->update('users');
+
+            //HAPUS TOKEN DAN SESSION
+            $this->db->delete('user_token', ['email' => $email]);
+            $this->session->unset_userdata('reset_email');
+
+            $this->session->set_flashdata(
+                'message',
+                '<div class="alert alert-success" role="alert">Password has been changed! Please login.</div>'
+            );
+            redirect('auth');
+        }
+    }
+
     public function logout()
     {
         $this->session->unset_userdata('email');
@@ -273,5 +380,34 @@ class Auth extends CI_Controller
         $this->load->view('templates/topbar', $data);
         $this->load->view('auth/blocked');
         $this->load->view('templates/footer');
+    }
+
+    public function test_email()
+    {
+        $this->load->library('email');
+
+        $config = [
+            'protocol'  => 'smtp',
+            'smtp_host' => 'smtp.gmail.com',
+            'smtp_port' => 587,
+            'smtp_crypto' => 'tls',
+            'smtp_user' => 'zamanqomar09@gmail.com',
+            'smtp_pass' => 'yerrjmskeyhjhzyv',
+            'mailtype'  => 'html',
+            'charset'   => 'utf-8',
+            'newline'   => "\r\n"
+        ];
+
+        $this->email->initialize($config);
+        $this->email->from('zamanqomar09@gmail.com', 'CI3 Test');
+        $this->email->to('nizarsalis@gmail.com');
+        $this->email->subject('Test Email');
+        $this->email->message('Hello, this is a test email.');
+
+        if ($this->email->send()) {
+            echo 'Email sent!';
+        } else {
+            echo $this->email->print_debugger(['headers']);
+        }
     }
 }
