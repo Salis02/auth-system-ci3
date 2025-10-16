@@ -398,8 +398,8 @@ class Auth extends CI_Controller
         ];
 
         $this->email->initialize($config);
-        $this->email->from('zamanqomar09@gmail.com', 'CI3 Test');
-        $this->email->to('nizarsalis@gmail.com');
+        $this->email->from(env(('SMTP_USER')), 'CI3 Test');
+        $this->email->to('target_email@email.com'); // Change to your email receiver here
         $this->email->subject('Test Email');
         $this->email->message('Hello, this is a test email.');
 
