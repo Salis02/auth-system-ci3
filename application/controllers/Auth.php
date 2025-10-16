@@ -387,11 +387,11 @@ class Auth extends CI_Controller
 
         $config = [
             'protocol'  => 'smtp',
-            'smtp_host' => 'smtp.gmail.com',
-            'smtp_port' => 587,
-            'smtp_crypto' => 'tls',
-            'smtp_user' => 'zamanqomar09@gmail.com',
-            'smtp_pass' => 'yerrjmskeyhjhzyv',
+            'smtp_host' => env('SMTP_HOST', 'smtp.gmail.com'),
+            'smtp_port' => env('SMTP_PORT', 587),
+            'smtp_crypto' => env('SMTP_CRYPTO', 'tls'),
+            'smtp_user' => env('SMTP_USER'),
+            'smtp_pass' => env('SMTP_PASS'),
             'mailtype'  => 'html',
             'charset'   => 'utf-8',
             'newline'   => "\r\n"
